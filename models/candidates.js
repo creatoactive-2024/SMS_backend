@@ -1,0 +1,46 @@
+const mongoose = require('mongoose');
+
+const candidateSchema = new mongoose.Schema({
+  school_name: { type: String, maxlength: 500 },
+  school_id: { type: Number },
+  group_name: { type: String, maxlength: 500 },
+  group_id: { type: Number },
+  surname: { type: String, maxlength: 200 },
+  firstname: { type: String, maxlength: 200 },
+  gender: { type: String, maxlength: 10 },
+  dob: { type: Date },
+  nationality: { type: String, maxlength: 200 },
+  nationality_id: { type: Number },
+  mother_tongue: { type: String, maxlength: 200 },
+  mother_tongue_id: { type: Number },
+  correspondence_language: { type: String, maxlength: 200 },
+  correspondence_language_id: { type: Number },
+  note: { type: String },
+  additional_note: { type: String },
+  voucher: { type: String, maxlength: 200 },
+  allergies: { type: String, maxlength: 1000 },
+  smoke: { type: String, maxlength: 200 },
+  vegetarian: { type: String, maxlength: 200 },
+  muslim_diet: { type: String, maxlength: 200 },
+  smoke_outside_property: { type: String, maxlength: 200 },
+  special_dietry: { type: String, maxlength: 200 },
+  pregnent: { type: String, maxlength: 20 },
+  share_room: { type: String, maxlength: 20 },
+  promotional_material: { type: String, maxlength: 200 },
+  transfer: { type: String, maxlength: 100 },
+  transfer_note: { type: String },
+  student_with_visa: { type: String, maxlength: 20 },
+  visa_id: { type: String, maxlength: 500 },
+  mail_traking_number: { type: String, maxlength: 500 },
+  passport_no: { type: String, maxlength: 500 },
+  visa_validity_from_date: { type: Date },
+  visa_validity_to_date: { type: Date },
+  passport_validity_from_date: { type: Date },
+  passport_validity_to_date: { type: Date },
+  visa_status: { type: String, maxlength: 20 },
+  visa_type: { type: String, maxlength: 500 },
+});
+
+const Candidate = mongoose.model('candidates', candidateSchema);
+
+module.exports = Candidate;

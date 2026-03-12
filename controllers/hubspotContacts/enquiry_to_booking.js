@@ -242,11 +242,15 @@ exports.convertEnquiryToProvisional = async (req, res) => {
       });
     }
 
+
+     // ✅ CREATE STUDENT ID ONCE
+    const studentId = await generateStudentId();
+console.log("STUDENT ID GENERATED:", studentId);
     const p = enquiry.properties;
 
     // 3️⃣ Map data
     const provisionalData = {
-      studentid: enquiry._id.toString(),
+       studentid: studentId, 
       salesperson: p.get("aircall_contact_owner_email") || "Unknown",
       lead: "B2C",
       firstname: p.get("firstname") || "",

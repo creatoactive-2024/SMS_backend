@@ -163,230 +163,230 @@ exports.generateInvoice = async (req, res) =>
 // const BasePricing = require("../models/BasePricing");
 const crypto = require("crypto");
 
-exports.previewInvoice = async (req, res) => {
+// exports.previewInvoice = async (req, res) => {
 
- try {
+//  try {
 
-  const {
+//   const {
 
-   seasonId,
-   courseId,
-   pricingUnit,
-   weeks,
-   daysPerWeek,
-   hoursPerWeek,
-   lessonsPerWeek
+//    seasonId,
+//    courseId,
+//    pricingUnit,
+//    weeks,
+//    daysPerWeek,
+//    hoursPerWeek,
+//    lessonsPerWeek
 
-  } = req.body;
+//   } = req.body;
 
 
-  // ✅ Validate required fields
+//   // ✅ Validate required fields
 
-  if (!seasonId || !courseId || !pricingUnit)
-  {
-   return res.status(400).json({
-    error: "Missing required fields"
-   });
-  }
+//   if (!seasonId || !courseId || !pricingUnit)
+//   {
+//    return res.status(400).json({
+//     error: "Missing required fields"
+//    });
+//   }
 
 
-  // ✅ Find pricing by course AND season
+//   // ✅ Find pricing by course AND season
 
-  const pricing = await BasePricing.findOne({
-   courseId,
-   seasonId
-  })
-  .populate("courseId")
-  .populate("seasonId");
+//   const pricing = await BasePricing.findOne({
+//    courseId,
+//    seasonId
+//   })
+//   .populate("courseId")
+//   .populate("seasonId");
 
 
-  if (!pricing)
-  {
-   return res.status(404).json({
-    error: "Pricing not found for this course and season"
-   });
-  }
+//   if (!pricing)
+//   {
+//    return res.status(404).json({
+//     error: "Pricing not found for this course and season"
+//    });
+//   }
 
 
-  let subtotal = 0;
+//   let subtotal = 0;
 
-  let unitPrice = 0;
+//   let unitPrice = 0;
 
-  let unitsUsed = 0;
+//   let unitsUsed = 0;
 
 
 
-  // ===============================
-  // WEEK PRICING
-  // ===============================
+//   // ===============================
+//   // WEEK PRICING
+//   // ===============================
 
-  if (pricingUnit === "week")
-  {
+//   if (pricingUnit === "week")
+//   {
 
-   unitsUsed = weeks;
+//    unitsUsed = weeks;
 
-   const range = pricing.weeklyPrices.find(
-    r => weeks >= r.from && weeks <= r.to
-   );
+//    const range = pricing.weeklyPrices.find(
+//     r => weeks >= r.from && weeks <= r.to
+//    );
 
-   if (!range)
-   {
-    return res.status(400).json({
-     error: "No weekly pricing range found"
-    });
-   }
+//    if (!range)
+//    {
+//     return res.status(400).json({
+//      error: "No weekly pricing range found"
+//     });
+//    }
 
-   unitPrice = range.price;
+//    unitPrice = range.price;
 
-   subtotal = weeks * unitPrice;
+//    subtotal = weeks * unitPrice;
 
-  }
+//   }
 
 
 
-  // ===============================
-  // HOUR PRICING
-  // ===============================
+//   // ===============================
+//   // HOUR PRICING
+//   // ===============================
 
-  else if (pricingUnit === "hour")
-  {
+//   else if (pricingUnit === "hour")
+//   {
 
-   unitsUsed = hoursPerWeek * weeks;
+//    unitsUsed = hoursPerWeek * weeks;
 
-   unitPrice = pricing.unitPrice;
+//    unitPrice = pricing.unitPrice;
 
-   subtotal = unitsUsed * unitPrice;
+//    subtotal = unitsUsed * unitPrice;
 
-  }
+//   }
 
 
 
-  // ===============================
-  // LESSON PRICING
-  // ===============================
+//   // ===============================
+//   // LESSON PRICING
+//   // ===============================
 
-  else if (pricingUnit === "lesson")
-  {
+//   else if (pricingUnit === "lesson")
+//   {
 
-   unitsUsed = lessonsPerWeek * weeks;
+//    unitsUsed = lessonsPerWeek * weeks;
 
-   unitPrice = pricing.unitPrice;
+//    unitPrice = pricing.unitPrice;
 
-   subtotal = unitsUsed * unitPrice;
+//    subtotal = unitsUsed * unitPrice;
 
-  }
+//   }
 
 
 
-  // ===============================
-  // PACKAGE PRICING
-  // ===============================
+//   // ===============================
+//   // PACKAGE PRICING
+//   // ===============================
 
-  else if (pricingUnit === "package")
-  {
+//   else if (pricingUnit === "package")
+//   {
 
-   unitsUsed = 1;
+//    unitsUsed = 1;
 
-   unitPrice = pricing.unitPrice;
+//    unitPrice = pricing.unitPrice;
 
-   subtotal = unitPrice;
+//    subtotal = unitPrice;
 
-  }
+//   }
 
 
 
-  // ===============================
-  // ADDITIONAL FEES
-  // ===============================
+//   // ===============================
+//   // ADDITIONAL FEES
+//   // ===============================
 
-  let additionalFeesTotal = 0;
+//   let additionalFeesTotal = 0;
 
-  let additionalFeesBreakdown = [];
+//   let additionalFeesBreakdown = [];
 
-  if (pricing.additionalFees?.length)
-  {
+//   if (pricing.additionalFees?.length)
+//   {
 
-   additionalFeesBreakdown =
-    pricing.additionalFees.map(fee => {
+//    additionalFeesBreakdown =
+//     pricing.additionalFees.map(fee => {
 
-     additionalFeesTotal += fee.amount;
+//      additionalFeesTotal += fee.amount;
 
-     return {
-      name: fee.name,
-      amount: fee.amount
-     };
+//      return {
+//       name: fee.name,
+//       amount: fee.amount
+//      };
 
-    });
+//     });
 
-  }
+//   }
 
 
 
-  // ===============================
-  // FINAL TOTAL
-  // ===============================
+//   // ===============================
+//   // FINAL TOTAL
+//   // ===============================
 
-  const total = subtotal + additionalFeesTotal;
+//   const total = subtotal + additionalFeesTotal;
 
 
 
-  // ===============================
-  // GENERATE INVOICE NUMBER
-  // ===============================
+//   // ===============================
+//   // GENERATE INVOICE NUMBER
+//   // ===============================
 
-  const invoiceNumber =
-   "INV-" +
-   new Date().getFullYear() +
-   "-" +
-   crypto.randomBytes(3).toString("hex").toUpperCase();
+//   const invoiceNumber =
+//    "INV-" +
+//    new Date().getFullYear() +
+//    "-" +
+//    crypto.randomBytes(3).toString("hex").toUpperCase();
 
 
 
-  // ===============================
-  // RESPONSE
-  // ===============================
+//   // ===============================
+//   // RESPONSE
+//   // ===============================
 
-  res.json({
+//   res.json({
 
-   success: true,
+//    success: true,
 
-   invoiceNumber,
+//    invoiceNumber,
 
   
-   course: pricing.courseId.title_english,
+//    course: pricing.courseId.title_english,
 
-   season: pricing.seasonId.name,
+//    season: pricing.seasonId.name,
 
-   pricingUnit,
+//    pricingUnit,
 
-   unitsUsed,
+//    unitsUsed,
 
-   unitPrice,
+//    unitPrice,
 
-   subtotal,
+//    subtotal,
 
-   additionalFees: additionalFeesBreakdown,
+//    additionalFees: additionalFeesBreakdown,
 
-   additionalFeesTotal,
+//    additionalFeesTotal,
 
-   total
+//    total
 
-  });
+//   });
 
 
- }
- catch (err)
- {
+//  }
+//  catch (err)
+//  {
 
-  console.error(err);
+//   console.error(err);
 
-  res.status(500).json({
-   error: err.message
-  });
+//   res.status(500).json({
+//    error: err.message
+//   });
 
- }
+//  }
 
-};
+// };
 
 // exports.previewInvoice =
 // async (req,res)=>
@@ -489,6 +489,305 @@ exports.previewInvoice = async (req, res) => {
 // }
 
 // };
+
+
+
+
+//final preview invoice
+
+exports.previewInvoice = async (req, res) => {
+
+ try {
+
+  const {
+   seasonId,
+   courseId,
+   pricingUnit,
+   weeks,
+   daysPerWeek,
+   hoursPerWeek,
+   lessonsPerWeek,
+   discountId,
+   specialDiscount
+  } = req.body;
+
+
+  // ===============================
+  // VALIDATION
+  // ===============================
+
+  if (!seasonId || !courseId || !pricingUnit) {
+   return res.status(400).json({
+    error: "Missing required fields"
+   });
+  }
+
+
+  // ===============================
+  // FIND PRICING
+  // ===============================
+
+  const pricing = await BasePricing.findOne({
+   courseId,
+   seasonId
+  })
+   .populate("courseId")
+   .populate("seasonId");
+
+  if (!pricing) {
+   return res.status(404).json({
+    error: "Pricing not found for this course and season"
+   });
+  }
+
+
+  let subtotal = 0;
+  let unitPrice = 0;
+  let unitsUsed = 0;
+
+
+  // ===============================
+  // WEEK PRICING
+  // ===============================
+
+  if (pricingUnit === "week") {
+
+   unitsUsed = weeks;
+
+   const range = pricing.weeklyPrices.find(
+    r => weeks >= r.from && weeks <= r.to
+   );
+
+   if (!range) {
+    return res.status(400).json({
+     error: "No weekly pricing range found"
+    });
+   }
+
+   unitPrice = range.price;
+   subtotal = weeks * unitPrice;
+  }
+
+
+  // ===============================
+  // HOUR PRICING
+  // ===============================
+
+  else if (pricingUnit === "hour") {
+
+   unitsUsed = hoursPerWeek * weeks;
+   unitPrice = pricing.unitPrice;
+   subtotal = unitsUsed * unitPrice;
+  }
+
+
+  // ===============================
+  // LESSON PRICING
+  // ===============================
+
+  else if (pricingUnit === "lesson") {
+
+   unitsUsed = lessonsPerWeek * weeks;
+   unitPrice = pricing.unitPrice;
+   subtotal = unitsUsed * unitPrice;
+  }
+
+
+  // ===============================
+  // PACKAGE PRICING
+  // ===============================
+
+  else if (pricingUnit === "package") {
+
+   unitsUsed = 1;
+   unitPrice = pricing.unitPrice;
+   subtotal = unitPrice;
+  }
+
+
+  // ===============================
+  // ADDITIONAL FEES
+  // ===============================
+
+  let additionalFeesTotal = 0;
+  let additionalFeesBreakdown = [];
+
+  if (pricing.additionalFees?.length) {
+
+   additionalFeesBreakdown = pricing.additionalFees.map(fee => {
+
+    additionalFeesTotal += fee.amount;
+
+    return {
+     name: fee.name,
+     amount: fee.amount
+    };
+
+   });
+
+  }
+
+
+  // ===============================
+  // DISCOUNT LOGIC (ON SUBTOTAL)
+  // ===============================
+
+  let discountAmount = 0;
+  let discountInfo = null;
+
+  if (discountId) {
+
+   const discount = await Discount.findById(discountId);
+
+   if (discount) {
+
+    const now = new Date();
+
+    if (!discount.isActive) {
+     return res.status(400).json({
+      error: "Discount is inactive"
+     });
+    }
+
+    if (
+     new Date(discount.validFrom) > now ||
+     new Date(discount.validTo) < now
+    ) {
+     return res.status(400).json({
+      error: "Discount expired or not valid yet"
+     });
+    }
+
+    const isCourseValid = discount.courseIds.some(
+     id => id.toString() === courseId
+    );
+
+    if (!isCourseValid) {
+     return res.status(400).json({
+      error: "Discount not valid for this course"
+     });
+    }
+
+    discountInfo = {
+     name: discount.name,
+     type: discount.discountType,
+     value: discount.value
+    };
+
+    if (discount.discountType === "percentage") {
+     discountAmount = (subtotal * discount.value) / 100;
+    }
+
+    if (discount.discountType === "flat") {
+     discountAmount = discount.value;
+    }
+
+   }
+
+  }
+
+
+  // ===============================
+  // SPECIAL DISCOUNT
+  // ===============================
+
+  if (specialDiscount) {
+
+   discountAmount = specialDiscount;
+
+   discountInfo = {
+    name: "Special Discount",
+    type: "flat",
+    value: specialDiscount
+   };
+
+  }
+
+
+  // ===============================
+  // SAFETY CHECK (cannot exceed subtotal)
+  // ===============================
+
+  if (discountAmount > subtotal) {
+   discountAmount = subtotal;
+  }
+
+
+  // ===============================
+  // FINAL TOTAL CALCULATION
+  // ===============================
+
+  discountAmount = Math.round(discountAmount);
+
+  const discountedSubtotal = subtotal - discountAmount;
+
+  const grossTotal = subtotal + additionalFeesTotal;
+
+  const total = Math.round(discountedSubtotal + additionalFeesTotal);
+
+
+  // ===============================
+  // GENERATE INVOICE NUMBER
+  // ===============================
+
+  const invoiceNumber =
+   "INV-" +
+   new Date().getFullYear() +
+   "-" +
+   crypto.randomBytes(3).toString("hex").toUpperCase();
+
+
+  // ===============================
+  // RESPONSE
+  // ===============================
+
+  res.json({
+
+   success: true,
+
+   invoiceNumber,
+
+   course: pricing.courseId.title_english,
+
+   season: pricing.seasonId.name,
+
+   pricingUnit,
+
+   unitsUsed,
+
+   unitPrice,
+
+   subtotal,
+
+   additionalFees: additionalFeesBreakdown,
+
+   additionalFeesTotal,
+
+   grossTotal,
+
+   discount: discountInfo,
+
+   discountAmount,
+
+   total
+
+  });
+
+ }
+ catch (err) {
+
+  console.error(err);
+
+  res.status(500).json({
+   error: err.message
+  });
+
+ }
+
+};
+
+
+
 
 
 exports.finalizeInvoice =

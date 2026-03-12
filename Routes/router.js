@@ -97,6 +97,11 @@ const paymentController =
  require("../controllers/pricing/services/payment.controller");
 
 
+const { getActiveDiscountsByCourse } = require("../controllers/pricing/services/getCurrentDiscount");
+
+router.post("/active-discounts", getActiveDiscountsByCourse);
+ 
+
  router.post(
  "/generate",
  invoiceController.generateInvoice

@@ -43,6 +43,7 @@ exports.createOrUpdateDiscount = async (req, res) => {
 
     const {
       _id, // optional
+      name,
       seasonId,
       courseIds,
       discountType,
@@ -72,6 +73,7 @@ exports.createOrUpdateDiscount = async (req, res) => {
 
         {
           seasonId,
+          name,
           courseIds,
           discountType,
           value,
@@ -105,7 +107,7 @@ exports.createOrUpdateDiscount = async (req, res) => {
 
     // ✅ CREATE FLOW
     const newDiscount = await Discount.create({
-
+       name,
       seasonId,
       courseIds,
       discountType,

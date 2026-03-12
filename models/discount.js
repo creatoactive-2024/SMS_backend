@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 
 const discountSchema = new mongoose.Schema(
   {
+      name: {
+      type: String,
+      required: true,
+      trim: true
+    },
     seasonId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "PricingSeason",
